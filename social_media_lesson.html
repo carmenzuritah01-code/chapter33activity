@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecting Connected Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --dark: #1A1713;
+    --gold: #C49A3C;
+    --gold-light: #F0D98C;
+    --rust: #B85C38;
+    --rust-light: #F5D0C0;
+    --slate: #3D4A5C;
+    --slate-light: #C8D3E0;
+    --text: #2A2520;
+    --text-muted: #6B6259;
+    --border: rgba(50,40,30,0.15);
+    --white: #FEFCF8;
+    --success: #2D6A4F;
+    --success-bg: #D8F3DC;
+    --error: #9B2226;
+    --error-bg: #FFCCD5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--dark);
+    color: var(--cream);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 39px,
+      rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px
+    ),
+    repeating-linear-gradient(
+      90deg, transparent, transparent 39px,
+      rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px
+    );
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p {
+    font-size: 1.05rem;
+    color: rgba(245,240,232,0.7);
+    max-width: 560px;
+    margin: 0 auto 2rem;
+    position: relative;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    background: var(--dark);
+    padding: 0.75rem 2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .progress-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: rgba(245,240,232,0.5);
+    white-space: nowrap;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* ── SECTIONS ── */
+  .lesson-section {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-number {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 1rem;
+    color: var(--dark);
+  }
+  .section-body {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 660px;
+    margin-bottom: 2rem;
+  }
+  .section-body strong { color: var(--text); font-weight: 500; }
+
+  /* ── KEY INSIGHT BOX ── */
+  .insight-box {
+    background: var(--dark);
+    color: var(--cream);
+    border-left: 3px solid var(--gold);
+    padding: 1.25rem 1.5rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1.5rem 0;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .insight-box strong { color: var(--gold); }
+
+  /* ── COMPARISON CARDS ── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  @media (max-width: 580px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .compare-card h4 {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-card.old h4 { color: var(--text-muted); }
+  .compare-card.new h4 { color: var(--gold); }
+  .compare-card ul { list-style: none; }
+  .compare-card ul li {
+    font-size: 14px;
+    color: var(--text-muted);
+    padding: 4px 0;
+    padding-left: 1.2em;
+    position: relative;
+  }
+  .compare-card ul li::before { content: '—'; position: absolute; left: 0; color: var(--border); }
+  .compare-card.new ul li::before { color: var(--gold); content: '→'; }
+
+  /* ── ATOMIC FEATURES ── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .feature-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .feature-card h4 {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--rust);
+    margin-bottom: 0.75rem;
+  }
+  .feature-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 6px 0;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .feature-item:first-of-type { border-top: none; }
+  .feature-item strong { color: var(--text); display: block; font-weight: 500; font-size: 13px; }
+  .feature-item span { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+  .fi-icon {
+    width: 28px; height: 28px; min-width: 28px;
+    background: var(--cream);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  /* ── NKA FRAMEWORK ── */
+  .nka-pyramid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 1.5rem 0;
+  }
+  .nka-row {
+    display: grid;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .nka-row.r1 { grid-template-columns: 1fr; max-width: 300px; margin: 0 auto; width: 100%; }
+  .nka-row.r2 { grid-template-columns: 1fr 1fr; max-width: 500px; margin: 0 auto; width: 100%; }
+  .nka-row.r3 { grid-template-columns: 1fr 1fr 1fr; }
+  .nka-cell {
+    padding: 0.9rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border: 1.5px solid transparent;
+  }
+  .nka-cell:hover { transform: translateY(-2px); }
+  .nka-cell.active { border-color: var(--gold) !important; }
+  .nka-cell h5 { font-weight: 500; font-size: 14px; margin-bottom: 2px; }
+  .nka-cell p { font-size: 12.5px; opacity: 0.8; line-height: 1.4; }
+  .nka-detail {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 1.25rem 1.5rem;
+    margin-top: 0.5rem;
+    display: none;
+    font-size: 14.5px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .nka-detail.visible { display: block; }
+  .nka-detail strong { color: var(--text); font-weight: 500; }
+
+  /* ── BLUEPRINTS ── */
+  .blueprint-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+    padding-bottom: 0;
+  }
+  .tab-btn {
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--rust); border-bottom-color: var(--rust); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .blueprint-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+  }
+  .bp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  @media (max-width: 540px) { .bp-grid { grid-template-columns: 1fr; } }
+  .bp-item h5 {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--rust);
+    margin-bottom: 0.4rem;
+  }
+  .bp-item p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+  .nka-badge {
+    display: inline-flex;
+    gap: 6px;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--dark);
+    color: var(--gold);
+    letter-spacing: 0.03em;
+  }
+
+  /* ── CONSTRAINTS ── */
+  .constraints-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .constraint-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .constraint-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .constraint-header:hover { background: var(--cream); }
+  .constraint-title-wrap { display: flex; align-items: center; gap: 10px; }
+  .constraint-num {
+    width: 28px; height: 28px;
+    background: var(--rust);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500;
+    flex-shrink: 0;
+  }
+  .constraint-header h4 { font-size: 15px; font-weight: 500; }
+  .constraint-toggle { color: var(--text-muted); font-size: 18px; transition: transform 0.25s; }
+  .constraint-toggle.open { transform: rotate(45deg); }
+  .constraint-body {
+    display: none;
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .constraint-body.open { display: block; }
+  .constraint-body p { font-size: 14.5px; color: var(--text-muted); line-height: 1.65; margin-top: 1rem; }
+  .constraint-body strong { color: var(--text); font-weight: 500; }
+  .mitigation {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: #f0f7f4;
+    border-left: 2px solid var(--success);
+    border-radius: 0 4px 4px 0;
+    font-size: 13.5px;
+    color: #2D5A4A;
+  }
+  .mitigation strong { font-weight: 500; }
+
+  /* ── QUIZ ── */
+  .quiz-wrap {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2rem;
+    margin: 1.5rem 0;
+  }
+  .quiz-q {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--dark);
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .quiz-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14.5px;
+    transition: border-color 0.15s, background 0.15s;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .quiz-opt:hover:not(.disabled) { border-color: var(--slate-light); background: var(--cream); }
+  .quiz-opt.selected { border-color: var(--slate); background: rgba(61,74,92,0.05); }
+  .quiz-opt.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+  .quiz-opt.incorrect { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+  .quiz-opt.disabled { cursor: default; }
+  .opt-marker {
+    width: 22px; height: 22px; min-width: 22px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500;
+    transition: all 0.15s;
+    margin-top: 1px;
+  }
+  .quiz-opt.selected .opt-marker { border-color: var(--slate); background: var(--slate); color: white; }
+  .quiz-opt.correct .opt-marker { border-color: var(--success); background: var(--success); color: white; }
+  .quiz-opt.incorrect .opt-marker { border-color: var(--error); background: var(--error); color: white; }
+  .quiz-submit {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1.5px solid var(--dark);
+    background: var(--dark);
+    color: var(--cream);
+    transition: opacity 0.15s;
+  }
+  .quiz-submit:disabled { opacity: 0.4; cursor: default; }
+  .quiz-feedback {
+    margin-top: 1rem;
+    font-size: 14.5px;
+    line-height: 1.6;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { color: var(--success); }
+  .quiz-feedback.incorrect { color: var(--error); }
+
+  /* ── REFLECTION ── */
+  .reflection-wrap {
+    background: var(--dark);
+    border-radius: 10px;
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+  .reflection-wrap h3 {
+    font-family: 'Playfair Display', serif;
+    color: var(--cream);
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .reflection-wrap p {
+    color: rgba(245,240,232,0.6);
+    font-size: 14px;
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+  .reflection-wrap textarea {
+    width: 100%;
+    min-height: 100px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14.5px;
+    resize: vertical;
+    margin-bottom: 0.75rem;
+  }
+  .reflection-wrap textarea:focus { outline: none; border-color: var(--gold); }
+  .reflection-wrap textarea::placeholder { color: rgba(245,240,232,0.3); }
+  .reflection-save {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    transition: background 0.15s, color 0.15s;
+  }
+  .reflection-save:hover { background: var(--gold); color: var(--dark); }
+  .reflection-saved { display: none; font-size: 12px; color: rgba(245,240,232,0.5); margin-top: 0.5rem; }
+  .reflection-saved.show { display: block; }
+
+  /* ── SUMMARY TABLE ── */
+  .summary-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 14px; }
+  .summary-table th {
+    background: var(--dark);
+    color: var(--cream);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .summary-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .summary-table tr:last-child td { border-bottom: none; }
+  .summary-table tr:nth-child(even) td { background: var(--white); }
+  .summary-table td:first-child { font-weight: 500; color: var(--text); }
+
+  /* ── PRINCIPLES ── */
+  .principles-list { list-style: none; margin: 1.5rem 0; display: flex; flex-direction: column; gap: 10px; }
+  .principle-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+  }
+  .p-num {
+    width: 32px; height: 32px; min-width: 32px;
+    background: var(--gold);
+    color: var(--dark);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    margin-top: 2px;
+  }
+  .principle-item h4 { font-size: 15px; font-weight: 500; margin-bottom: 3px; }
+  .principle-item p { font-size: 13.5px; color: var(--text-muted); line-height: 1.55; }
+
+  /* ── FOOTER ── */
+  .lesson-footer {
+    background: var(--dark);
+    color: rgba(245,240,232,0.5);
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    font-size: 13px;
+    margin-top: 4rem;
+  }
+  .lesson-footer strong { color: var(--gold); }
+
+  /* ── COMPLETION BANNER ── */
+  .completion-banner {
+    display: none;
+    background: var(--success);
+    color: white;
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .completion-banner.show { display: block; }
+
+  /* MISC */
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+  .mt1 { margin-top: 1rem; }
+
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Asynchronous Lesson · Based on Dennen</div>
+  <h1>Architecting <em>Connected</em> Learning</h1>
+  <p>Moving social media from classroom novelty to a genuine pedagogical engine — by design, not accident.</p>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <div class="progress-inner">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 of 7 sections</div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────── SECTION 1 ── -->
+<section class="lesson-section" data-section="1">
+<div class="container">
+  <div class="section-number">Section 1 of 7</div>
+  <h2 class="section-title">The paradigm shift</h2>
+  <p class="section-body">
+    Traditional instructional design works like a tree — information flows <strong>down</strong> from the instructor. Social media inverts that architecture entirely. The shift isn't about using a cool new tool; it's an intentional philosophical choice about who drives learning.
+  </p>
+
+  <div class="compare-grid">
+    <div class="compare-card old">
+      <h4>The bounded classroom</h4>
+      <ul>
+        <li>Instructor is the central node</li>
+        <li>Spatially confined (the room)</li>
+        <li>Temporally confined (class hours)</li>
+        <li>Relationally bounded (enrolled students only)</li>
+        <li>Static, teacher-generated content</li>
+      </ul>
+    </div>
+    <div class="compare-card new">
+      <h4>The unbounded network</h4>
+      <ul>
+        <li>Learner connects to peers, experts, resources</li>
+        <li>No spatial walls</li>
+        <li>Learning happens continuously</li>
+        <li>Open to global communities</li>
+        <li>Student-generated, living content</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <strong>Key insight:</strong> Choosing to adopt social media is an intentional choice to engage learners in active, student-centered experiences — and to decenter yourself as the instructor.
+  </div>
+
+  <!-- QUIZ 1 -->
+  <div class="quiz-wrap" data-quiz="1">
+    <div class="quiz-q">Which learning theory most directly underlies the "unbounded network" model of social media in education?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="a"><span class="opt-marker">A</span> Behaviorism — learning as observable behavior change through reinforcement</div>
+      <div class="quiz-opt" data-val="b"><span class="opt-marker">B</span> Connectivism — knowledge exists in networks of people and resources</div>
+      <div class="quiz-opt" data-val="c"><span class="opt-marker">C</span> Cognitivism — learning as information processing in the individual mind</div>
+      <div class="quiz-opt" data-val="d"><span class="opt-marker">D</span> Instructivism — the instructor as the primary source of knowledge</div>
+    </div>
+    <button class="quiz-submit" disabled onclick="checkQuiz(1,'b','Correct! Connectivism (Siemens, 2005) argues that knowledge is distributed across a network of connections — people, tools, and resources — rather than sitting in any single mind. This maps perfectly onto the unbounded network model.')">Check answer</button>
+    <div class="quiz-feedback" id="qfb1"></div>
+  </div>
+</div>
+</section>
+
+<!-- ───────────────────────────────────── SECTION 2 ── -->
+<section class="lesson-section" data-section="2">
+<div class="container">
+  <div class="section-number">Section 2 of 7</div>
+  <h2 class="section-title">The atomic elements</h2>
+  <p class="section-body">
+    Every social network platform, no matter how different it seems, is built from the same three categories of atomic features. Understanding these lets you evaluate <em>any</em> platform through a design lens, not just the ones you know personally.
+  </p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <h4>Content actions</h4>
+      <div class="feature-item"><div class="fi-icon">✏️</div><div><strong>Post</strong><span>Write and share your own content with your network</span></div></div>
+      <div class="feature-item"><div class="fi-icon">🔁</div><div><strong>Share / Reshare</strong><span>Repost others' content to your own network</span></div></div>
+      <div class="feature-item"><div class="fi-icon">🔖</div><div><strong>Save</strong><span>Bookmark items for later retrieval</span></div></div>
+    </div>
+    <div class="feature-card">
+      <h4>Connection actions</h4>
+      <div class="feature-item"><div class="fi-icon">👥</div><div><strong>Follow</strong><span>Form uni- or bidirectional connections to people</span></div></div>
+      <div class="feature-item"><div class="fi-icon">🏠</div><div><strong>Groups</strong><span>Join restricted membership spaces</span></div></div>
+      <div class="feature-item"><div class="fi-icon">✉️</div><div><strong>Direct message</strong><span>Share private, targeted messages</span></div></div>
+    </div>
+    <div class="feature-card">
+      <h4>Feedback & discovery</h4>
+      <div class="feature-item"><div class="fi-icon">💬</div><div><strong>Comment</strong><span>Attach thoughts to shared content</span></div></div>
+      <div class="feature-item"><div class="fi-icon">👍</div><div><strong>Reaction</strong><span>Give quick unidimensional or multi-range feedback</span></div></div>
+      <div class="feature-item"><div class="fi-icon">🏷️</div><div><strong>Tag</strong><span>Apply labels or alert specific individuals</span></div></div>
+      <div class="feature-item"><div class="fi-icon">📰</div><div><strong>Feed</strong><span>View algorithmically aggregated content</span></div></div>
+    </div>
+  </div>
+
+  <!-- QUIZ 2 -->
+  <div class="quiz-wrap" data-quiz="2">
+    <div class="quiz-q">An instructor wants students to flag articles for specific classmates who share their research focus. Which atomic feature is she leveraging?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="a"><span class="opt-marker">A</span> Reaction — giving feedback on quality</div>
+      <div class="quiz-opt" data-val="b"><span class="opt-marker">B</span> Tag — alerting specific individuals</div>
+      <div class="quiz-opt" data-val="c"><span class="opt-marker">C</span> Groups — restricting to a membership space</div>
+      <div class="quiz-opt" data-val="d"><span class="opt-marker">D</span> Feed — surfacing algorithmically relevant content</div>
+    </div>
+    <button class="quiz-submit" disabled onclick="checkQuiz(2,'b','Correct! Tagging allows you to alert a specific person, making it a Feedback & Discovery feature oriented toward connecting relevant content to relevant people — the basis of brokering knowledge.')">Check answer</button>
+    <div class="quiz-feedback" id="qfb2"></div>
+  </div>
+</div>
+</section>
+
+<!-- ───────────────────────────────────── SECTION 3 ── -->
+<section class="lesson-section" data-section="3">
+<div class="container">
+  <div class="section-number">Section 3 of 7</div>
+  <h2 class="section-title">The NKA framework</h2>
+  <p class="section-body">
+    The <strong>Networked Knowledge Activities (NKA)</strong> framework is the bridge between platform features and pedagogical outcomes. Think of it as Bloom's Taxonomy for the social web — a vocabulary for specifying <em>what you actually want learners to do</em>, not just what platform button they'll click.
+  </p>
+  <p class="section-body" style="margin-top:-1rem">Click each activity to learn how it maps to learning goals:</p>
+
+  <div class="nka-pyramid">
+    <div class="nka-row r1">
+      <div class="nka-cell" style="background:#B85C38;color:white;" onclick="showNKA('construct')">
+        <h5>Construct</h5><p>Create artifacts from scratch or from existing knowledge</p>
+      </div>
+    </div>
+    <div class="nka-row r2">
+      <div class="nka-cell" style="background:#C49A3C;color:#1A1713;" onclick="showNKA('share')">
+        <h5>Share</h5><p>Make resources available to others</p>
+      </div>
+      <div class="nka-cell" style="background:#C49A3C;color:#1A1713;" onclick="showNKA('negotiate')">
+        <h5>Negotiate</h5><p>Engage in learning discourse</p>
+      </div>
+    </div>
+    <div class="nka-row r3">
+      <div class="nka-cell" style="background:#3D4A5C;color:white;" onclick="showNKA('collect')">
+        <h5>Collect</h5><p>Locate and save resources</p>
+      </div>
+      <div class="nka-cell" style="background:#3D4A5C;color:white;" onclick="showNKA('broker')">
+        <h5>Broker</h5><p>Connect people and resources</p>
+      </div>
+      <div class="nka-cell" style="background:#3D4A5C;color:white;" onclick="showNKA('curate')">
+        <h5>Curate</h5><p>Evaluate, select, and organize</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="nka-detail" id="nka-construct">
+    <strong>Construct (Creation layer)</strong> — Students create original knowledge artifacts: blog posts, explainer videos, annotated datasets, synthesized arguments. This is the highest-order NKA. The network is essential because the artifact is <em>published to the network</em>, creating an authentic audience and accountability.
+  </div>
+  <div class="nka-detail" id="nka-share">
+    <strong>Share (Communication layer)</strong> — More than forwarding a link. Intentional sharing means deciding <em>who needs to know this</em> and making the connection. A student who shares a journal article with a specific framing note is practicing communication and curation simultaneously.
+  </div>
+  <div class="nka-detail" id="nka-negotiate">
+    <strong>Negotiate (Communication layer)</strong> — Engage in discourse: commenting, debating, clarifying misunderstandings, building on others' ideas. This is where deep learning of multiple perspectives happens. Atomic features that enable this: comments, reactions, discussion threads.
+  </div>
+  <div class="nka-detail" id="nka-collect">
+    <strong>Collect (Knowledge Management layer)</strong> — Locate and save resources from the network. This is the entry-level NKA; even passive learners can collect. Key atomic feature: Save/Bookmark. The design challenge: collecting without curating produces a junk drawer, not a knowledge base.
+  </div>
+  <div class="nka-detail" id="nka-broker">
+    <strong>Broker (Knowledge Management layer)</strong> — Connect people and resources to one another. "You should talk to her — she's researching the same question." Atomic features: tagging, sharing, direct message. This is one of the most underused NKAs in formal instruction, but one of the highest-value ones.
+  </div>
+  <div class="nka-detail" id="nka-curate">
+    <strong>Curate (Knowledge Management layer)</strong> — Evaluate, select, and organize resources with editorial judgment. The step above collecting: not just saving, but deciding what's worth keeping, why, and how it relates to other saved items. Creates genuine intellectual value for the network.
+  </div>
+
+  <div class="insight-box" style="margin-top:1.5rem">
+    <strong>Foundation matters:</strong> All NKA activities can be completed individually, but they only become meaningful through the existence of the online network. The network isn't a backdrop — it's the engine.
+  </div>
+</div>
+</section>
+
+<!-- ───────────────────────────────────── SECTION 4 ── -->
+<section class="lesson-section" data-section="4">
+<div class="container">
+  <div class="section-number">Section 4 of 7</div>
+  <h2 class="section-title">Three real-world blueprints</h2>
+  <p class="section-body">
+    The same NKA framework plays out very differently depending on the learning context. Here are three case scenarios — each demonstrating how the designer's choices, not the platform's features, determine what learners actually do.
+  </p>
+
+  <div class="blueprint-tabs">
+    <button class="tab-btn active" onclick="openTab('bp1',this)">Blueprint 1: Formal Class</button>
+    <button class="tab-btn" onclick="openTab('bp2',this)">Blueprint 2: Corporate</button>
+    <button class="tab-btn" onclick="openTab('bp3',this)">Blueprint 3: Self-Directed</button>
+  </div>
+
+  <div id="bp1" class="tab-content active">
+    <div class="blueprint-card">
+      <div class="bp-grid">
+        <div class="bp-item"><h5>Context</h5><p>University Economics course. The existing LMS is cumbersome and heavily instructor-centered.</p></div>
+        <div class="bp-item"><h5>Goal</h5><p>Move from static textbook examples to "living cases" pulled continuously from current events headlines.</p></div>
+        <div class="bp-item"><h5>NKA focus</h5><div class="nka-badge"><span class="badge">Collect</span><span class="badge">Curate</span><span class="badge">Share</span></div></div>
+        <div class="bp-item"><h5>The ID's role</h5><p>Kris (ID) advises setting clear expectations for curation quality, then stepping back. Students shape the flow of materials; instructor becomes a decentered facilitator.</p></div>
+      </div>
+      <div class="insight-box" style="margin-top:1rem">The key challenge: overcoming cumbersome LMS limitations and ensuring students understand that sharing without editorial judgment defeats the purpose.</div>
+    </div>
+  </div>
+
+  <div id="bp2" class="tab-content">
+    <div class="blueprint-card">
+      <div class="bp-grid">
+        <div class="bp-item"><h5>Context</h5><p>Real estate company rolling out a new platform to 100+ national franchisees.</p></div>
+        <div class="bp-item"><h5>Goal</h5><p>Avoid static online modules. Foster authentic, lateral knowledge sharing — especially about local marketing successes that HQ doesn't know about.</p></div>
+        <div class="bp-item"><h5>NKA focus</h5><div class="nka-badge"><span class="badge">Construct</span><span class="badge">Negotiate</span></div></div>
+        <div class="bp-item"><h5>The ID's role</h5><p>Jana must determine moderation rules, create scaffolds for less tech-savvy users, and design methods to track community effectiveness over time.</p></div>
+      </div>
+      <div class="insight-box" style="margin-top:1rem">The key challenge: converting early adopters' knowledge into active peer training without letting it harden into yet another static resource library.</div>
+    </div>
+  </div>
+
+  <div id="bp3" class="tab-content">
+    <div class="blueprint-card">
+      <div class="bp-grid">
+        <div class="bp-item"><h5>Context</h5><p>Monique is transitioning into an ID role at a small company with zero budget for conferences or formal training.</p></div>
+        <div class="bp-item"><h5>Goal</h5><p>Engage in Social Media Professional Development (SMPD) — spending one focused hour per week finding online ID communities and learning spaces.</p></div>
+        <div class="bp-item"><h5>NKA focus</h5><div class="nka-badge"><span class="badge">Network</span><span class="badge">Collect</span><span class="badge">→ Negotiate</span></div></div>
+        <div class="bp-item"><h5>The challenge</h5><p>Evaluating the ROI of time spent, and overcoming the real anxiety of entering established online communities as a newcomer.</p></div>
+      </div>
+      <div class="insight-box" style="margin-top:1rem">This blueprint evolves: Monique starts as a consumer, moves to contributor, and eventually becomes a reciprocal broker within her PLN.</div>
+    </div>
+  </div>
+
+  <!-- REFLECTION -->
+  <div class="reflection-wrap" style="margin-top:2rem">
+    <h3>Apply it to your context</h3>
+    <p>Think of a learning challenge in your own work — a class, a training program, or your own professional development. Which of the three blueprints resonates most, and which NKAs would you prioritize? Why?</p>
+    <textarea id="ref1" placeholder="Write your reflection here..."></textarea>
+    <button class="reflection-save" onclick="saveReflection('ref1','saved1')">Save reflection</button>
+    <div class="reflection-saved" id="saved1">Saved to your session ✓</div>
+  </div>
+</div>
+</section>
+
+<!-- ───────────────────────────────────── SECTION 5 ── -->
+<section class="lesson-section" data-section="5">
+<div class="container">
+  <div class="section-number">Section 5 of 7</div>
+  <h2 class="section-title">Structural advantages</h2>
+  <p class="section-body">
+    Beyond the obvious benefits of engagement, social media has two structural properties that traditional LMS platforms lack — and instructional designers often overlook them.
+  </p>
+
+  <div class="compare-grid">
+    <div class="compare-card new">
+      <h4>Self-archiving</h4>
+      <ul>
+        <li>Ephemeral insights get captured automatically</li>
+        <li>A conference backchannel remains searchable for non-attendees</li>
+        <li>Can be curated into a permanent "best of" resource collection long after the event ends</li>
+        <li>Knowledge doesn't evaporate when the live session ends</li>
+      </ul>
+    </div>
+    <div class="compare-card new">
+      <h4>User analytics</h4>
+      <ul>
+        <li>Platforms generate persistent data: views, reshares, saves</li>
+        <li>Identifies learner needs from actual behavior, not surveys</li>
+        <li>Highlights which resources are genuinely most helpful</li>
+        <li>Evaluates overall engagement levels for future instructional planning</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- QUIZ 3 -->
+  <div class="quiz-wrap" data-quiz="3">
+    <div class="quiz-q">After a live conference, an ID notices that a thread of participant posts discussing a specific session has 400 saves but only 20 comments. What is the most instructionally useful interpretation of this data?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="a"><span class="opt-marker">A</span> The session was poorly received — low comment count means low engagement</div>
+      <div class="quiz-opt" data-val="b"><span class="opt-marker">B</span> The content has high perceived value for future reference, even if learners didn't feel ready to publicly comment</div>
+      <div class="quiz-opt" data-val="c"><span class="opt-marker">C</span> The 400 saves are bots or spam — real engagement is measured only by comments</div>
+      <div class="quiz-opt" data-val="d"><span class="opt-marker">D</span> The platform algorithm is boosting this content, not genuine learner interest</div>
+    </div>
+    <button class="quiz-submit" disabled onclick="checkQuiz(3,'b','Exactly right. Saves are a high-intent signal — learners bookmark what they plan to return to. 400 saves with 20 comments suggests valuable reference material that people want to revisit, rather than casual scrolling. This is precisely the kind of insight user analytics unlocks that surveys miss.')">Check answer</button>
+    <div class="quiz-feedback" id="qfb3"></div>
+  </div>
+</div>
+</section>
+
+<!-- ───────────────────────────────────── SECTION 6 ── -->
+<section class="lesson-section" data-section="6">
+<div class="container">
+  <div class="section-number">Section 6 of 7</div>
+  <h2 class="section-title">The three design constraints</h2>
+  <p class="section-body">
+    Social media in instruction is not free, easy, or universally accessible. Every instructional designer needs to plan around three serious structural constraints before deploying any social platform.
+  </p>
+
+  <div class="constraints-list">
+    <div class="constraint-item">
+      <div class="constraint-header" onclick="toggleConstraint(1)">
+        <div class="constraint-title-wrap">
+          <div class="constraint-num">1</div>
+          <h4>Context collapse & privacy</h4>
+        </div>
+        <div class="constraint-toggle" id="ct1">+</div>
+      </div>
+      <div class="constraint-body" id="cb1">
+        <p>Context collapse occurs when a person's personal, professional, and academic identities are forced into a single public space. A student asked to post on their personal LinkedIn for a class assignment may face real professional or social risks: employers see academic work-in-progress, family sees professional opinions, classmates see personal content.</p>
+        <p><strong>Why it causes resistance:</strong> Learners aren't being dramatic when they resist using personal accounts. They're managing legitimate, competing audiences — and the instructor isn't the only one watching.</p>
+        <div class="mitigation"><strong>Mitigation — Co-opting:</strong> Use learning- or industry-specific software that mimics social media features (Padlet, Yellowdig, private Slack, LinkedIn Learning groups) to alleviate privacy concerns while still generating network activity.</div>
+      </div>
+    </div>
+
+    <div class="constraint-item">
+      <div class="constraint-header" onclick="toggleConstraint(2)">
+        <div class="constraint-title-wrap">
+          <div class="constraint-num">2</div>
+          <h4>Boundaries of access</h4>
+        </div>
+        <div class="constraint-toggle" id="ct2">+</div>
+      </div>
+      <div class="constraint-body" id="cb2">
+        <p>Three distinct access problems intersect here:</p>
+        <p><strong>Accessibility:</strong> Social network platform accessibility is fundamentally unstable. New features frequently break screen reader compatibility. Instructional designers must rigorously enforce media formats and alt-text norms across all learner posts — not just their own.</p>
+        <p><strong>Shared language:</strong> Despite automated translation, deep networked engagement rarely occurs without shared language or shared cultural citizenship. Global cohorts face real barriers to genuine discourse.</p>
+        <p><strong>Geopolitics:</strong> The assumption of a unified "global network" is false. The Great Firewall of China, for example, blocks citizens from Western SNS entirely, creating distinct parallel social media ecosystems that IDs must plan around for international programs.</p>
+        <div class="mitigation"><strong>Mitigation:</strong> For international cohorts, audit platform access by country before finalizing tool choices. Never assume all learners can access the same platforms simultaneously.</div>
+      </div>
+    </div>
+
+    <div class="constraint-item">
+      <div class="constraint-header" onclick="toggleConstraint(3)">
+        <div class="constraint-title-wrap">
+          <div class="constraint-num">3</div>
+          <h4>Digital skills & the novelty curve</h4>
+        </div>
+        <div class="constraint-toggle" id="ct3">+</div>
+      </div>
+      <div class="constraint-body" id="cb3">
+        <p><strong>The "free" fallacy:</strong> Social media platforms are technically free to use, but they impose a hidden cost in required digital skills, information literacy, and understanding of context-specific social norms. An instructor cannot assume learners already possess the skills needed to participate meaningfully. Using Twitter/X for a class means teaching academic tweeting as a sub-skill.</p>
+        <p><strong>The fatigue factor:</strong> Initial novelty wears off quickly. Over time, learners experience social media fatigue — finding platform-based learning spaces overwhelming, noisy, and exhausting if they are not rigorously curated and purposefully structured by the designer.</p>
+        <div class="mitigation"><strong>Mitigation:</strong> Scaffold participation explicitly. Teach the medium as part of the curriculum. Use analytics to identify and curate the highest-value content, preventing the space from becoming overwhelming.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REFLECTION 2 -->
+  <div class="reflection-wrap">
+    <h3>Constraint analysis</h3>
+    <p>Of the three design constraints, which one poses the greatest risk in a learning context you're familiar with? What specific design decision would you make to address it?</p>
+    <textarea id="ref2" placeholder="Write your reflection here..."></textarea>
+    <button class="reflection-save" onclick="saveReflection('ref2','saved2')">Save reflection</button>
+    <div class="reflection-saved" id="saved2">Saved to your session ✓</div>
+  </div>
+</div>
+</section>
+
+<!-- ───────────────────────────────────── SECTION 7 ── -->
+<section class="lesson-section" data-section="7">
+<div class="container">
+  <div class="section-number">Section 7 of 7</div>
+  <h2 class="section-title">Five principles for designing connected learning</h2>
+  <p class="section-body">
+    These principles synthesize everything in this lesson into actionable design guidance you can apply immediately — whether you're designing a formal course, a corporate training program, or your own professional development.
+  </p>
+
+  <ul class="principles-list">
+    <li class="principle-item"><div class="p-num">1</div><div><h4>Combine for outcomes</h4><p>NKAs must be intentionally combined to achieve specific learner-centered outcomes. Choosing a platform because it's popular is not a design strategy. Ask: what do I want learners to <em>do</em> — and which NKAs will get them there?</p></div></li>
+    <li class="principle-item"><div class="p-num">2</div><div><h4>Expand the boundaries</h4><p>Use tools to stretch the temporal, spatial, and relational limits of traditional classrooms. Connect learners to practitioners, surface real-time issues, extend discussion beyond scheduled meeting times.</p></div></li>
+    <li class="principle-item"><div class="p-num">3</div><div><h4>Nurture the PLN</h4><p>Approach professional development — your own and your learners' — intentionally. Cultivate reciprocal Professional Learning Networks designed for just-in-time support, not just information delivery.</p></div></li>
+    <li class="principle-item"><div class="p-num">4</div><div><h4>Mitigate the risks</h4><p>Proactively design around privacy, intellectual property, accessibility, and geopolitical access concerns <em>before</em> launching. These are not edge cases — they affect real learners in every cohort.</p></div></li>
+    <li class="principle-item"><div class="p-num">5</div><div><h4>Teach the medium</h4><p>Successful implementation requires explicitly teaching digital skills, interaction norms, and information literacy alongside the subject matter. The platform is part of the curriculum, not an invisible backdrop.</p></div></li>
+  </ul>
+
+  <!-- QUICK REFERENCE TABLE -->
+  <h3 class="section-title" style="font-size:1.3rem;margin:2rem 0 0.5rem">Quick reference: context summary</h3>
+  <table class="summary-table">
+    <thead>
+      <tr><th>Context</th><th>Primary NKA focus</th><th>ID role</th><th>Key challenge</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Formal class</td><td>Collect / Share</td><td>Decentered facilitator</td><td>Overcoming LMS limitations</td></tr>
+      <tr><td>Corporate network</td><td>Construct / Negotiate</td><td>Community manager & moderator</td><td>Keeping peer knowledge active, not static</td></tr>
+      <tr><td>Professional dev</td><td>Network / Collect</td><td>Self-directed learner</td><td>ROI measurement + community entry</td></tr>
+    </tbody>
+  </table>
+
+  <!-- FINAL QUIZ -->
+  <div class="quiz-wrap" data-quiz="4" style="margin-top:2rem">
+    <div class="quiz-q">A corporate ID is asked to help franchisees share local marketing strategies with each other. She avoids building a static training module. Instead, she designs a social space where franchisees post short case studies and respond to each other's questions. Which TWO NKAs are primarily at work?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-val="a"><span class="opt-marker">A</span> Collect and Curate</div>
+      <div class="quiz-opt" data-val="b"><span class="opt-marker">B</span> Construct and Negotiate</div>
+      <div class="quiz-opt" data-val="c"><span class="opt-marker">C</span> Network and Broker</div>
+      <div class="quiz-opt" data-val="d"><span class="opt-marker">D</span> Share and Collect</div>
+    </div>
+    <button class="quiz-submit" disabled onclick="checkQuiz(4,'b','Correct — this is Blueprint 2. Posting case studies = Construct (creating knowledge artifacts). Responding to questions = Negotiate (engaging in discourse to develop shared understanding). The design is specifically aimed at lateral knowledge-building, not top-down information transfer.')">Check answer</button>
+    <div class="quiz-feedback" id="qfb4"></div>
+  </div>
+
+  <!-- FINAL REFLECTION -->
+  <div class="reflection-wrap">
+    <h3>Synthesis reflection</h3>
+    <p>Which of the five principles challenges your current practice most? What is one specific thing you will do differently in your next design project as a result of this lesson?</p>
+    <textarea id="ref3" placeholder="Write your synthesis here..."></textarea>
+    <button class="reflection-save" onclick="saveReflection('ref3','saved3')">Save reflection</button>
+    <div class="reflection-saved" id="saved3">Saved to your session ✓</div>
+  </div>
+</div>
+</section>
+
+<!-- COMPLETION BANNER -->
+<div class="completion-banner" id="completionBanner">
+  You've completed all 7 sections. Your reflections are saved for this session. Well done.
+</div>
+
+<!-- FOOTER -->
+<div class="lesson-footer">
+  Based on the work of <strong>Vanessa P. Dennen</strong> — Social Media in Instruction<br>
+  <span style="display:block;margin-top:6px;font-size:11px">Interaction design by instructional design, for instructional designers.</span>
+</div>
+
+<script>
+  /* ── PROGRESS TRACKING ── */
+  const totalSections = 7;
+  let visitedSections = new Set();
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const s = e.target.dataset.section;
+        if (s) visitedSections.add(s);
+        updateProgress();
+      }
+    });
+  }, { threshold: 0.25 });
+
+  document.querySelectorAll('[data-section]').forEach(s => observer.observe(s));
+
+  function updateProgress() {
+    const count = visitedSections.size;
+    const pct = Math.round((count / totalSections) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = count + ' of ' + totalSections + ' sections';
+    if (count === totalSections) {
+      document.getElementById('completionBanner').classList.add('show');
+    }
+  }
+
+  /* ── QUIZ ── */
+  document.querySelectorAll('.quiz-opt').forEach(opt => {
+    opt.addEventListener('click', function() {
+      const wrap = this.closest('[data-quiz]');
+      if (wrap.dataset.answered) return;
+      wrap.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('selected'));
+      this.classList.add('selected');
+      wrap.querySelector('.quiz-submit').disabled = false;
+      wrap.dataset.chosen = this.dataset.val;
+    });
+  });
+
+  function checkQuiz(id, correct, explanation) {
+    const wrap = document.querySelector('[data-quiz="'+id+'"]');
+    if (wrap.dataset.answered) return;
+    wrap.dataset.answered = 'true';
+    const chosen = wrap.dataset.chosen;
+    wrap.querySelectorAll('.quiz-opt').forEach(opt => {
+      opt.classList.add('disabled');
+      if (opt.dataset.val === correct) opt.classList.add('correct');
+      else if (opt.dataset.val === chosen && chosen !== correct) opt.classList.add('incorrect');
+    });
+    const fb = document.getElementById('qfb'+id);
+    fb.classList.add('show');
+    fb.classList.add(chosen === correct ? 'correct' : 'incorrect');
+    fb.textContent = (chosen === correct ? '✓ ' : '✗ ') + explanation;
+    wrap.querySelector('.quiz-submit').disabled = true;
+  }
+
+  /* ── TABS ── */
+  function openTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ── NKA PYRAMID ── */
+  let activeNKA = null;
+  function showNKA(id) {
+    document.querySelectorAll('.nka-detail').forEach(d => d.classList.remove('visible'));
+    document.querySelectorAll('.nka-cell').forEach(c => c.classList.remove('active'));
+    if (activeNKA === id) { activeNKA = null; return; }
+    const el = document.getElementById('nka-'+id);
+    if (el) el.classList.add('visible');
+    activeNKA = id;
+  }
+
+  /* ── ACCORDIONS ── */
+  function toggleConstraint(n) {
+    const body = document.getElementById('cb'+n);
+    const toggle = document.getElementById('ct'+n);
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    toggle.textContent = isOpen ? '+' : '×';
+    toggle.classList.toggle('open', !isOpen);
+  }
+
+  /* ── REFLECTIONS ── */
+  function saveReflection(textareaId, savedId) {
+    const val = document.getElementById(textareaId).value.trim();
+    if (!val) return;
+    document.getElementById(savedId).classList.add('show');
+    setTimeout(() => document.getElementById(savedId).classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
